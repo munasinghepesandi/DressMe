@@ -27,12 +27,7 @@ This repository contains:
 - bcrypt for password hashing
 
 
-<h2>Output Images</h2>
 
-<img src="./OutputImg/img1.png"/>
-<img src="./OutputImg/img2.png"/>
-<img src="./OutputImg/img3.png"/>
-<img src="./OutputImg/img4.png"/>
 
 
 ## Folder Structure

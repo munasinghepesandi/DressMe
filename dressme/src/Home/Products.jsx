@@ -1,71 +1,108 @@
-import img1 from "../assets/img1.avif";
-import img2 from "../assets/img9.jpg";
-import img3 from "../assets/img3.avif";
-import img4 from "../assets/img4.avif";
-import img5 from "../assets/img5.avif";
-import img6 from "../assets/img6.webp";
-import img7 from "../assets/img7.webp";
-import img8 from "../assets/img8.avif";
-
-const ProductsData = [
-    { id: 1, name: "Black Top", price: "$49.99", image: img1 },
-    { id: 2, name: "Chunky Shoes", price: "$29.99", image: img2 },
-    { id: 3, name: "Cargo Pant Pink", price: "$79.99", image: img3 },
-    { id: 4, name: "Floral Frock Blue", price: "$39.99", image: img4 },
-    { id: 5, name: "Casual Frock", price: "$59.99", image: img5 },
-    { id: 6, name: "Office Wear", price: "$19.99", image: img6 },
-    { id: 7, name: "White Shirt Men", price: "$69.99", image: img7 },
-    { id: 8, name: "Hand Bag Pearlwhite", price: "$34.99", image: img8 },
-];
+import { useMemo, useState } from "react";
+import { SlidersHorizontal } from "lucide-react";
+import { PRODUCTS, CATEGORIES } from "../data/products";
+import { useStore } from "../context/StoreContext";
+import ProductCard from "../components/ProductCard";
 
 const Products = () => {
-    return (
-        <section id="products" className="mb-14 mt-14 w-full px-4 md:mt-16 md:px-10 lg:px-14">
-            <div className="mb-8 flex flex-col gap-3 md:mb-10 md:flex-row md:items-end md:justify-between">
-                <div>
-                    <p className="text-xs font-bold uppercase tracking-[0.3em] text-blue-700">Most Wanted</p>
-                    <h2 className="font-display text-3xl text-slate-900 md:text-5xl">Top Selling Products</h2>
-                    <p className="mt-1 text-sm text-slate-600 md:mt-2 md:text-base">Sleek, versatile picks that never stay in stock for long.</p>
-                </div>
+  const { activeCategory, setActiveCategory } = useStore();
+  const [sortBy, setSortBy] = useState("featured");
 
-                <a href="#" className="w-fit rounded-full border border-slate-300 bg-white/70 px-5 py-2 text-xs font-bold uppercase tracking-[0.2em] text-slate-700 transition hover:bg-white">
-                    View All
-                </a>
-            </div>
+  const filteredProducts = useMemo(() => {
+    const list =
+      activeCategory === "All"
+        ? [...PRODUCTS]
+        : PRODUCTS.filter((p) => p.category === activeCategory);
 
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-                    {ProductsData.map((product) => (
-                        <article
-                            key={product.id}
-                            className="group glass-panel reveal-up overflow-hidden rounded-[1.5rem] border p-4 transition-all duration-300 hover:-translate-y-1 hover:shadow-[0_18px_30px_rgba(26,34,56,0.16)]"
-                        >
-                            <div className="relative">
-                                <img
-                                    src={product.image}
-                                    alt={product.name}
-                                    className="h-56 w-full rounded-2xl object-cover transition duration-300 group-hover:scale-[1.02]"
-                                />
-                                <span className="absolute left-3 top-3 rounded-full bg-white/90 px-3 py-1 text-xs font-bold uppercase tracking-wider text-slate-700">
-                                    Trending
-                                </span>
-                            </div>
+    if (sortBy === "price-asc") list.sort((a, b) => a.price - b.price);
+    else if (sortBy === "price-desc") list.sort((a, b) => b.price - a.price);
+    else if (sortBy === "rating") list.sort((a, b) => b.rating - a.rating);
 
-                            <div className="mt-4 flex items-start justify-between gap-3">
-                                <h3 className="text-sm font-bold text-slate-900 sm:text-base">{product.name}</h3>
-                                <span className="shrink-0 rounded-full bg-blue-50 px-3 py-1 text-xs font-extrabold text-blue-700 sm:text-sm">{product.price}</span>
-                            </div>
+    return list;
+  }, [activeCategory, sortBy]);
 
-                            <p className="mt-2 text-sm text-slate-600">Tailored fit, premium comfort, and all-day style confidence.</p>
+  return (
+    <section
+      id="catalog"
+      className="mx-auto max-w-[1440px] scroll-mt-28 px-5 py-16 md:px-10 md:py-24"
+    >
+      {/* Editorial Section Header */}
+      <div className="flex flex-col gap-6 border-b border-[#171512]/12 pb-8 lg:flex-row lg:items-end lg:justify-between">
+        <div>
+          <p className="text-[11px] font-semibold uppercase tracking-[0.28em] text-[#B85D3B]">
+            02 &nbsp;/&nbsp; Curated Catalog
+          </p>
+          <h2 className="font-display mt-2 text-4xl font-normal leading-none text-[#171512] sm:text-5xl md:text-6xl">
+            Season <span className="italic">Essentials</span>
+          </h2>
+        </div>
 
-                            <div className="mt-5 flex flex-col gap-2 sm:flex-row">
-                                <button className="btn-primary flex-1 rounded-xl px-3 py-2 text-xs font-bold uppercase tracking-wider transition-all">Buy Now</button>
-                                <button className="btn-ghost flex-1 rounded-xl px-3 py-2 text-xs font-bold uppercase tracking-wider text-slate-700 transition-all hover:bg-white">Add to Cart</button>
-                            </div>
-                        </article>
-                    ))}
-            </div>
-        </section>
-    );
+        <p className="max-w-md text-sm leading-relaxed text-[#6E685F]">
+          Elevated silhouettes across linen tailoring, breathable cottons, and structured accessories. Hover any piece on desktop for instant size quick-add.
+        </p>
+      </div>
+
+      {/* Filter & Sort Toolbar */}
+      <div className="mt-7 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+        <div
+          className="flex items-center gap-1.5 overflow-x-auto pb-1 sm:pb-0"
+          role="tablist"
+          aria-label="Filter products by category"
+        >
+          {CATEGORIES.map((category) => {
+            const isActive = activeCategory === category;
+            return (
+              <button
+                key={category}
+                type="button"
+                role="tab"
+                aria-selected={isActive}
+                onClick={() => setActiveCategory(category)}
+                className={`shrink-0 px-4 py-2 text-[11px] font-semibold uppercase tracking-[0.2em] transition ${
+                  isActive
+                    ? "bg-[#171512] text-[#F8F6F2]"
+                    : "border border-[#171512]/12 bg-white/70 text-[#2C2824] hover:border-[#171512]"
+                }`}
+              >
+                {category}
+              </button>
+            );
+          })}
+        </div>
+
+        <div className="flex items-center justify-between gap-4 sm:justify-end">
+          <span className="text-xs text-[#6E685F]">
+            Showing <strong className="text-[#171512]">{filteredProducts.length}</strong> pieces
+          </span>
+
+          <div className="inline-flex items-center gap-2 border border-[#171512]/15 bg-white px-3 py-2">
+            <SlidersHorizontal className="h-3.5 w-3.5 text-[#6E685F]" />
+            <label htmlFor="catalog-sort" className="sr-only">
+              Sort products
+            </label>
+            <select
+              id="catalog-sort"
+              value={sortBy}
+              onChange={(e) => setSortBy(e.target.value)}
+              className="bg-transparent text-xs font-medium text-[#171512] outline-none"
+            >
+              <option value="featured">Featured</option>
+              <option value="price-asc">Price: Low to High</option>
+              <option value="price-desc">Price: High to Low</option>
+              <option value="rating">Top Rated</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      {/* Product Grid */}
+      <div className="mt-10 grid grid-cols-2 gap-x-4 gap-y-10 sm:gap-x-6 lg:grid-cols-4 lg:gap-x-7 lg:gap-y-12">
+        {filteredProducts.map((product) => (
+          <ProductCard key={product.id} product={product} />
+        ))}
+      </div>
+    </section>
+  );
 };
 
 export default Products;

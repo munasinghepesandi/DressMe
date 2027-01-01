@@ -1,9 +1,15 @@
 {
   "name": "dressme-workspace",
+  "homepage": "https://munasinghepesandi.github.io/DressMe",
   "private": true,
   "version": "1.0.0",
   "scripts": {
     "build": "npm --prefix dressme run build",
-    "dev": "npm --prefix dressme run dev"
+    "dev": "npm --prefix dressme run dev",
+    "predeploy": "npm run build",
+    "deploy": "gh-pages -d dist"
+  },
+  "devDependencies": {
+    "gh-pages": "^6.3.0"
   }
 }
